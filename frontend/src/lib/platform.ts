@@ -4,13 +4,13 @@ import { tr } from '@/lib/i18n'
 // one table every control asks. A control a platform does not have is not
 // drawn at all, rather than drawn disabled or pretending.
 
-export type Platform = 'Majsoul' | 'Tenhou' | 'HoloMahjong'
+export type Platform = 'Majsoul' | 'MajsoulJp' | 'MajsoulEn' | 'Tenhou' | 'HoloMahjong'
 /** The platforms with a web client the shell draws offscreen and can press. */
 export type WebPlatform = Exclude<Platform, 'HoloMahjong'>
 /** In the order the chooser lists them. */
-export const PLATFORMS: readonly Platform[] = ['Majsoul', 'Tenhou', 'HoloMahjong']
+export const PLATFORMS: readonly Platform[] = ['Majsoul', 'MajsoulJp', 'MajsoulEn', 'Tenhou', 'HoloMahjong']
 /** The platforms the chooser keeps new-account defaults for: those with anything to default. */
-export const DEFAULT_PLATFORMS: readonly WebPlatform[] = ['Majsoul', 'Tenhou']
+export const DEFAULT_PLATFORMS: readonly WebPlatform[] = ['Majsoul', 'MajsoulJp', 'MajsoulEn', 'Tenhou']
 
 export type Capabilities = {
   /** How the game reaches the stage: the shell's offscreen page, which takes the user's input, or a mirror of the client's own window, view only. */
@@ -27,8 +27,14 @@ export type Capabilities = {
   captureListen: boolean
 }
 
+const MAJSOUL_CAPABILITIES: Capabilities = {
+  view: 'page', autoplay: true, clientAutoWin: 'switch', obsOutput: true, gameProxy: true, captureListen: false,
+}
+
 export const CAPABILITIES: Readonly<Record<Platform, Capabilities>> = {
-  Majsoul: { view: 'page', autoplay: true, clientAutoWin: 'switch', obsOutput: true, gameProxy: true, captureListen: false },
+  Majsoul: MAJSOUL_CAPABILITIES,
+  MajsoulJp: MAJSOUL_CAPABILITIES,
+  MajsoulEn: MAJSOUL_CAPABILITIES,
   Tenhou: { view: 'page', autoplay: true, clientAutoWin: 'unadapted', obsOutput: true, gameProxy: true, captureListen: false },
   // A native client: observed only, its window mirrored.
   HoloMahjong: { view: 'mirror', autoplay: false, clientAutoWin: 'none', obsOutput: false, gameProxy: false, captureListen: true },
@@ -46,6 +52,8 @@ export function capsOf(platform: Platform | undefined): Capabilities | null {
 export function platformName(platform: Platform): string {
   switch (platform) {
     case 'Majsoul': return tr('雀魂')
+    case 'MajsoulJp': return tr('雀魂日服')
+    case 'MajsoulEn': return tr('雀魂国际')
     case 'Tenhou': return tr('天凤')
     case 'HoloMahjong': return tr('HoloM')
   }

@@ -124,7 +124,7 @@ impl AutoplayManager {
         let Some(act) = self.toggles.next(Instant::now()) else {
             return;
         };
-        if self.cfg.read().await.platform.kind != crate::config::Platform::Majsoul {
+        if !self.cfg.read().await.platform.kind.is_majsoul() {
             return;
         }
         let phase = self.ui.lock().unwrap().phase();

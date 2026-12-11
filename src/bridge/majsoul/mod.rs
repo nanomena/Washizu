@@ -182,6 +182,7 @@ enum DoraTiming {
 }
 
 pub struct MajsoulBridge {
+    platform: Platform,
     parser: LiqiParser,
     flow_log: Option<Arc<FlowLogger>>,
     session: Option<Arc<Session>>,
@@ -264,6 +265,7 @@ pub struct MajsoulBridge {
 impl MajsoulBridge {
     pub fn new(flow_log: Option<Arc<FlowLogger>>, session: Option<Arc<Session>>) -> Self {
         Self {
+            platform: Platform::Majsoul,
             parser: LiqiParser::new(),
             flow_log,
             session,
@@ -287,6 +289,14 @@ impl MajsoulBridge {
             account_bus: None,
             replay_dir: None,
         }
+    }
+
+    /// Record which Majsoul regional server owns this bridge so rotated mjai
+    /// logs land in the matching platform subdirectory (`majsoul`,
+    /// `majsoul_jp`, `majsoul_en`).
+    pub fn with_platform(mut self, platform: Platform) -> Self {
+        self.platform = platform;
+        self
     }
 
     /// Install the folder opened replays are exported to (builder-style;
@@ -356,7 +366,7 @@ impl MajsoulBridge {
         let ts = Local::now().format("%Y%m%d-%H%M%S%.3f").to_string();
         let file_name = format!("majsoul_{ts}.mjai.jsonl");
         let label = format!("majsoul mjai {ts}");
-        match session.flow_logger(Platform::Majsoul.subdir(), &file_name, label) {
+        match session.flow_logger(self.platform.subdir(), &file_name, label) {
             Ok(log) => {
                 info!(
                     target: "akagi::bridge::majsoul",

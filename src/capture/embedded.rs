@@ -57,7 +57,9 @@ pub fn game_url(platform: Platform, configured: &str) -> Result<reqwest::Url, St
         .map_err(|e| format!("Invalid game URL: {e}"))?;
     let host = url.host_str().unwrap_or("");
     let allowed: &[&str] = match platform {
-        Platform::Majsoul => &["mahjongsoul.com", "maj-soul.com", "majsoul.com"],
+        Platform::Majsoul => &["maj-soul.com", "majsoul.com"],
+        Platform::MajsoulJp => &["mahjongsoul.com"],
+        Platform::MajsoulEn => &["mahjongsoul.game.yo-star.com"],
         Platform::Tenhou => &["tenhou.net"],
         Platform::RiichiCity | Platform::HoloMahjong => {
             return Err("这个平台没有内置网页客户端。".into())
@@ -139,12 +141,30 @@ mod tests {
     #[test]
     fn the_game_opens_only_at_its_own_site_over_https() {
         assert!(game_url(Platform::Majsoul, "https://game.maj-soul.com/1/").is_ok());
-        assert!(game_url(Platform::Majsoul, "https://game.mahjongsoul.com/").is_ok());
+        assert!(game_url(Platform::Majsoul, "https://game.mahjongsoul.com/").is_err());
+        assert!(game_url(Platform::Majsoul, "https://mahjongsoul.game.yo-star.com/").is_err());
         assert!(game_url(Platform::Majsoul, "http://game.maj-soul.com/1/").is_err());
         assert!(game_url(Platform::Majsoul, "https://maj-soul.com.example.org/").is_err());
         assert!(game_url(Platform::Majsoul, "https://notmaj-soul.com/").is_err());
         assert!(game_url(Platform::Majsoul, "file:///etc/passwd").is_err());
         assert!(game_url(Platform::Majsoul, "not a url").is_err());
+
+        assert!(game_url(Platform::MajsoulJp, "https://game.mahjongsoul.com/").is_ok());
+        assert!(game_url(Platform::MajsoulJp, "http://game.mahjongsoul.com/").is_err());
+        assert!(game_url(Platform::MajsoulJp, "https://game.maj-soul.com/1/").is_err());
+        assert!(game_url(Platform::MajsoulJp, "https://mahjongsoul.game.yo-star.com/").is_err());
+        assert!(game_url(Platform::MajsoulJp, "https://notmahjongsoul.com/").is_err());
+
+        assert!(game_url(Platform::MajsoulEn, "https://mahjongsoul.game.yo-star.com/").is_ok());
+        assert!(game_url(Platform::MajsoulEn, "http://mahjongsoul.game.yo-star.com/").is_err());
+        assert!(game_url(Platform::MajsoulEn, "https://game.mahjongsoul.com/").is_err());
+        assert!(game_url(Platform::MajsoulEn, "https://game.maj-soul.com/1/").is_err());
+        assert!(game_url(Platform::MajsoulEn, "https://other.yo-star.com/").is_err());
+        assert!(game_url(
+            Platform::MajsoulEn,
+            "https://user:pass@mahjongsoul.game.yo-star.com/"
+        )
+        .is_err());
     }
 
     #[test]

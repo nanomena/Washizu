@@ -23,6 +23,8 @@ use crate::schema::MjaiEvent;
 #[serde(rename_all = "snake_case")]
 pub enum Platform {
     Majsoul,
+    MajsoulJp,
+    MajsoulEn,
     Tenhou,
     RiichiCity,
     HoloMahjong,
@@ -337,10 +339,16 @@ mod tests {
 
     #[test]
     fn platform_round_trips_lowercase() {
-        let j = serde_json::to_string(&Platform::Majsoul).unwrap();
-        assert_eq!(j, "\"majsoul\"");
-        let back: Platform = serde_json::from_str(&j).unwrap();
-        assert_eq!(back, Platform::Majsoul);
+        for (platform, expected) in [
+            (Platform::Majsoul, "\"majsoul\""),
+            (Platform::MajsoulJp, "\"majsoul_jp\""),
+            (Platform::MajsoulEn, "\"majsoul_en\""),
+        ] {
+            let j = serde_json::to_string(&platform).unwrap();
+            assert_eq!(j, expected);
+            let back: Platform = serde_json::from_str(&j).unwrap();
+            assert_eq!(back, platform);
+        }
     }
 
     #[test]

@@ -160,11 +160,20 @@ pub fn is_watched(only: Option<&str>, target: &str) -> bool {
 }
 
 /// Hosts whose WebSocket creation hands the page handle to autoplay.
-/// `maj-soul.com` covers en/cn/jp portals; `mahjongsoul.com` is the
-/// Yostar mirror. `tenhou.net` and `mjv.jp` are Tenhou's portal and its
-/// game gateway respectively — Tenhou autoplay speaks on the page's own
-/// socket, so it needs the same page handle.
-const AUTOPLAY_HOST_HINTS: &[&str] = &["maj-soul.com", "mahjongsoul.com", "tenhou.net", "mjv.jp"];
+/// `maj-soul.com` and `majsoul.com` cover CN portals/gateways;
+/// `mahjongsoul.com` covers JP (`jpgs*.mahjongsoul.com`) and Global/EN
+/// (`engs*.mahjongsoul.com`) gateways; `mahjongsoul.game.yo-star.com` guards
+/// any future same-origin Global WS. `tenhou.net` and `mjv.jp` are Tenhou's
+/// portal and its game gateway respectively — Tenhou autoplay speaks on the
+/// page's own socket, so it needs the same page handle.
+const AUTOPLAY_HOST_HINTS: &[&str] = &[
+    "maj-soul.com",
+    "mahjongsoul.com",
+    "majsoul.com",
+    "mahjongsoul.game.yo-star.com",
+    "tenhou.net",
+    "mjv.jp",
+];
 
 fn is_autoplay_target_url(ws_url: &str) -> bool {
     AUTOPLAY_HOST_HINTS.iter().any(|h| ws_url.contains(h))
@@ -987,6 +996,22 @@ mod tests {
             decode_frame_payload(2, "not base64!@#"),
             FrameDecode::BadBase64
         );
+    }
+
+    #[test]
+    fn autoplay_host_hints_cover_cn_jp_en_majsoul_and_tenhou_gateways() {
+        for url in [
+            "wss://gateway-hw.maj-soul.com:443/gateway",
+            "wss://jpgs.mahjongsoul.com:443/gateway",
+            "wss://jpgsbk.mahjongsoul.com:443/gateway",
+            "wss://engs.mahjongsoul.com:443/gateway",
+            "wss://engsbk.mahjongsoul.com:443/gateway",
+            "wss://mahjongsoul.game.yo-star.com/gateway",
+            "wss://b-ww.mjv.jp/0/",
+        ] {
+            assert!(is_autoplay_target_url(url), "expected match for {url}");
+        }
+        assert!(!is_autoplay_target_url("wss://example.com/ws"));
     }
 
     #[test]

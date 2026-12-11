@@ -84,17 +84,21 @@ function tenhouRoom(r: GameRecord): TenhouRoom {
   return { kind: 'ranked', tierIndex, tier: TENHOU_TIERS[tierIndex], length: (rules & 0x08) !== 0 ? 'south' : 'east', players, dan }
 }
 
+const isMajsoulRecord = (platform: string) =>
+  platform === 'majsoul' || platform === 'majsoul_jp' || platform === 'majsoul_en'
+
 /** Classify only the platform's recorded declaration. Tenhou GO bit 0x08 is
  *  the scheduled length: an east game that extends into South is still east.
  *  Unknown or absent metadata never becomes a Mahjong Soul friendly room. */
 export function roomOf(r: GameRecord): Room {
   const info = r.match_info
   if (!info) return 'unrecorded'
-  if (info.platform !== r.platform) return 'unsupported'
   if (info.platform === 'majsoul') {
+    if (!isMajsoulRecord(r.platform)) return 'unsupported'
     if (info.mode_id != null) return TIER_OF_MODE[info.mode_id] ?? 'other'
     return info.room_id != null || info.contest_uid != null ? 'other' : 'unrecorded'
   }
+  if (info.platform !== r.platform) return 'unsupported'
   if (info.platform !== 'tenhou') return 'unsupported'
   const room = tenhouRoom(r)
   switch (room.kind) {
@@ -146,7 +150,7 @@ const TENHOU_YAKU_NAME: Record<number, string> = localized({
   47: '国士无双', 48: '国士无双十三面', 49: '大四喜', 50: '小四喜', 51: '四杠子', 52: '宝牌', 53: '里宝牌', 54: '红宝牌',
 })
 export const yakuName = (id: number, platform: string): string =>
-  (platform === 'tenhou' ? TENHOU_YAKU_NAME : platform === 'majsoul' ? YAKU_NAME : {})[id] ?? tr('役 #{0}', id)
+  (platform === 'tenhou' ? TENHOU_YAKU_NAME : isMajsoulRecord(platform) ? YAKU_NAME : {})[id] ?? tr('役 #{0}', id)
 
 // ----------------------------------------------------------------- totals ----
 

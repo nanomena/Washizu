@@ -27,7 +27,7 @@ import { Profiles } from './Profiles'
 
 beforeEach(() => {
   setLang('zh-CN')
-  fixture.state = { revision: 1, profiles: [{ id: 'existing', name: 'Main', platform: 'Majsoul', lastOpened: null, proxy: { mode: 'system', server: '' } }], clients: [], error: '', defaults: { Majsoul: { autoplay: 'play', quick_confirm: true, pointer_lean: true, pointer_trail: true, auto_win: true, obs_output: true }, Tenhou: { autoplay: 'continue', quick_confirm: true, pointer_lean: true, pointer_trail: true, auto_win: false, obs_output: true } } }
+  fixture.state = { revision: 1, profiles: [{ id: 'existing', name: 'Main', platform: 'Majsoul', lastOpened: null, proxy: { mode: 'system', server: '' } }], clients: [], error: '', defaults: { Majsoul: { autoplay: 'play', quick_confirm: true, pointer_lean: true, pointer_trail: true, auto_win: true, obs_output: true }, MajsoulJp: { autoplay: 'play', quick_confirm: true, pointer_lean: true, pointer_trail: true, auto_win: true, obs_output: true }, MajsoulEn: { autoplay: 'play', quick_confirm: true, pointer_lean: true, pointer_trail: true, auto_win: true, obs_output: true }, Tenhou: { autoplay: 'continue', quick_confirm: true, pointer_lean: true, pointer_trail: true, auto_win: false, obs_output: true } } }
   fixture.initial = null; fixture.calls = []; fixture.failure = ''
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: function (this: HTMLDialogElement) { this.setAttribute('open', '') } })
   Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value: function (this: HTMLDialogElement) { this.removeAttribute('open') } })
@@ -198,7 +198,9 @@ describe('a HoloMahjong account in the chooser', () => {
     fireEvent.click(screen.getByRole('button', { name: '新建档案' }))
     const form = within(screen.getByRole('dialog'))
     const select = form.getByLabelText('平台') as HTMLSelectElement
-    expect([...select.options].map(option => [option.value, option.textContent])).toEqual([['Majsoul', '雀魂'], ['Tenhou', '天凤'], ['HoloMahjong', 'HoloM']])
+    expect([...select.options].map(option => [option.value, option.textContent])).toEqual([
+      ['Majsoul', '雀魂'], ['MajsoulJp', '雀魂日服'], ['MajsoulEn', '雀魂国际'], ['Tenhou', '天凤'], ['HoloMahjong', 'HoloM'],
+    ])
     fireEvent.change(form.getByLabelText('档案名称'), { target: { value: 'Player A' } })
     fireEvent.change(select, { target: { value: 'HoloMahjong' } })
     fireEvent.click(form.getByRole('button', { name: '保存' }))
@@ -220,6 +222,8 @@ describe('a HoloMahjong account in the chooser', () => {
     render(<Profiles />); await ready()
     fireEvent.click(screen.getByRole('button', { name: '设置' }))
     expect(screen.getByRole('button', { name: '雀魂' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '雀魂日服' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '雀魂国际' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '天凤' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'HoloM' })).toBeNull()
   })

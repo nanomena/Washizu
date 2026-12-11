@@ -14,7 +14,7 @@ function rankWords(platform: Platform | undefined): RankWords {
   switch (platform) {
     case 'Tenhou': return { section: tr('段位pt与顺位'), total: tr('所选记录的累计规则pt变化'), basis: tr('按天凤规则计算'),
       some: games => tr('规则pt · {0} 场', games), none: tr('还没有记录到段位pt'), trend: tr('段位pt走势') }
-    case 'Majsoul': case 'HoloMahjong': case undefined: return reported
+    case 'Majsoul': case 'MajsoulJp': case 'MajsoulEn': case 'HoloMahjong': case undefined: return reported
   }
 }
 

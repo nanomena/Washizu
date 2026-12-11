@@ -10,7 +10,7 @@ export function ProfileSettings({ defaults, onChange }: { defaults: ProfileDefau
   const update = (patch: Partial<GameDefaults>) => { if (platform) onChange?.({ ...defaults, [platform]: { ...defaults[platform], ...patch } }) }
   const selected = platform && defaults[platform]
   return <div className="accounts-settings">
-    <SettingsLayout groups={['app', ...DEFAULT_PLATFORMS]} group={group} onGroup={setGroup} names={{ app: tr('应用'), Majsoul: platformName('Majsoul'), Tenhou: platformName('Tenhou') }}>
+    <SettingsLayout groups={['app', ...DEFAULT_PLATFORMS]} group={group} onGroup={setGroup} names={{ app: tr('应用'), Majsoul: platformName('Majsoul'), MajsoulJp: platformName('MajsoulJp'), MajsoulEn: platformName('MajsoulEn'), Tenhou: platformName('Tenhou') }}>
       <div className="mset-grid">
         {selected && platform ? <>
           <AutoplayRows level={selected.autoplay} options={{ ...selected, platform }}

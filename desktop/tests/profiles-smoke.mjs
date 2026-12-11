@@ -182,7 +182,7 @@ try {
       await until(() => evaluate(`!!document.querySelector('.accounts-settings .mselect')`), Boolean, 'chooser application settings')
       await evaluate(`{const s=document.querySelector('.accounts-settings .mselect');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,${JSON.stringify(lang)});s.dispatchEvent(new Event('change',{bubbles:true}));}`)
       await until(() => evaluate('document.querySelector("main").dataset.lang'), value => value === lang, 'chooser language')
-      for (const index of [1, 2]) {
+      for (const index of [1, 2, 3, 4]) {
         await evaluate(`document.querySelectorAll('.accounts-settings .mset-groups button')[${index}].click()`)
         await until(() => evaluate(`document.querySelectorAll('.accounts-settings .mset-groups button')[${index}].getAttribute('aria-pressed')`), value => value === 'true', 'platform defaults')
         assert.equal(await evaluate(`document.querySelectorAll('.accounts-settings .mset-row').length`), 6)

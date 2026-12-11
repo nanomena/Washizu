@@ -463,4 +463,10 @@ export const en: Record<string, string> = {
   "等待 {0} 窗口": "Waiting for the {0} window",
   "{0} 窗口已关闭或最小化": "The {0} window is closed or minimized",
   "本地代理": "Local proxy",
+  "雀魂日服": "Majsoul JP",
+  "雀魂国际": "Majsoul EN",
+  "打开雀魂日服": "Open Majsoul JP",
+  "打开雀魂国际": "Open Majsoul EN",
+  "上面登录雀魂日服并对局，下面核对模型建议和雀魂的实际动作。": "Log in to Majsoul JP and play above; below, check the model's suggestions against what Mahjong Soul actually does.",
+  "上面登录雀魂国际并对局，下面核对模型建议和雀魂的实际动作。": "Log in to Majsoul EN and play above; below, check the model's suggestions against what Mahjong Soul actually does.",
 }
