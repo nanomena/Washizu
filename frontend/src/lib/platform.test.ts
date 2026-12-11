@@ -22,7 +22,7 @@ describe('the platforms', () => {
     ['zh-CN', ['雀魂', '雀魂日服', '雀魂国际', '天凤', 'HoloM']],
     ['zh-TW', ['雀魂', '雀魂日服', '雀魂國際', '天鳳', 'HoloM']],
     ['ja', ['雀魂', '雀魂 JP', '雀魂 EN', '天鳳', 'HoloM']],
-    ['en', ['Mahjong Soul', 'Mahjong Soul JP', 'Mahjong Soul EN', 'Tenhou', 'HoloM']],
+    ['en', ['Mahjong Soul', 'Majsoul JP', 'Majsoul EN', 'Tenhou', 'HoloM']],
   ] as const)('names every platform as itself in %s', (lang, names) => {
     setLang(lang)
     expect(PLATFORMS.map(platformName)).toEqual(names)
