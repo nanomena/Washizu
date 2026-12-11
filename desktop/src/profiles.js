@@ -6,7 +6,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
 import { saveObsPreference } from './view-preferences.js'
-import { importDefaults, validateDefaults } from './profile-defaults.js'
+import { importDefaults, loadDefaults, validateDefaults } from './profile-defaults.js'
 import { SYSTEM_PROXY, validateProxy } from './profile-proxy.js'
 import { defaultEngine } from './engines.js'
 
@@ -19,9 +19,11 @@ import { defaultEngine } from './engines.js'
  * @typedef {{ name: string, view: 'page', url: string }} PagePlatform
  * @typedef {{ name: string, view: 'mirror', windowTitles: readonly string[] }} MirrorPlatform
  */
-/** @type {Readonly<{ Majsoul: PagePlatform, Tenhou: PagePlatform, HoloMahjong: MirrorPlatform }>} */
+/** @type {Readonly<{ Majsoul: PagePlatform, MajsoulJp: PagePlatform, MajsoulEn: PagePlatform, Tenhou: PagePlatform, HoloMahjong: MirrorPlatform }>} */
 export const PLATFORMS = Object.freeze({
   Majsoul: { name: '雀魂', view: 'page', url: 'https://game.maj-soul.com/1/' },
+  MajsoulJp: { name: '雀魂日服', view: 'page', url: 'https://game.mahjongsoul.com/' },
+  MajsoulEn: { name: '雀魂国际', view: 'page', url: 'https://mahjongsoul.game.yo-star.com/' },
   Tenhou: { name: '天凤', view: 'page', url: 'https://tenhou.net/3/' },
   // The Windows client (HoloMahjong.exe) titles its game window in Latin letters.
   HoloMahjong: { name: 'HoloM', view: 'mirror', windowTitles: Object.freeze(['HoloMahjong']) },
@@ -32,8 +34,10 @@ export const PLATFORMS = Object.freeze({
 
 /** @param {unknown} value @returns {Platform} */
 export function platformKind(value) {
-  if (value !== 'Majsoul' && value !== 'Tenhou' && value !== 'HoloMahjong') throw new Error('请选择雀魂、天凤或 HoloM。')
-  return value
+  if (typeof value !== 'string' || !Object.hasOwn(PLATFORMS, value)) {
+    throw new Error('请选择雀魂、雀魂日服、雀魂国际、天凤或 HoloM。')
+  }
+  return /** @type {Platform} */ (value)
 }
 
 /** @param {unknown} value */
@@ -195,15 +199,25 @@ export class ProfileStore {
 
   defaults() {
     const file = path.join(this.root, 'launcher', 'defaults.json')
-    if (fs.existsSync(file)) return validateDefaults(JSON.parse(fs.readFileSync(file, 'utf8')))
+    if (fs.existsSync(file)) return loadDefaults(JSON.parse(fs.readFileSync(file, 'utf8')))
     /** @param {Platform} platform */
     const source = platform => {
       const entries = this.list().filter(p => p.platform === platform)
+      if (entries.length) return this.home(entries[0].id)
+      if (platform === 'MajsoulJp' || platform === 'MajsoulEn') {
+        const cn = this.list().find(p => p.platform === 'Majsoul')
+        if (cn) return this.home(cn.id)
+      }
       // A native client's account holds no web client's settings to import.
       const original = this.list().find(p => p.id === 'existing' && PLATFORMS[p.platform].view === 'page')
-      return entries.length ? this.home(entries[0].id) : original ? this.home(original.id) : null
+      return original ? this.home(original.id) : null
     }
-    return { Majsoul: importDefaults(source('Majsoul'), 'Majsoul'), Tenhou: importDefaults(source('Tenhou'), 'Tenhou') }
+    return {
+      Majsoul: importDefaults(source('Majsoul'), 'Majsoul'),
+      MajsoulJp: importDefaults(source('MajsoulJp'), 'MajsoulJp'),
+      MajsoulEn: importDefaults(source('MajsoulEn'), 'MajsoulEn'),
+      Tenhou: importDefaults(source('Tenhou'), 'Tenhou'),
+    }
   }
 
   /** @param {unknown} value */

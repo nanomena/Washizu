@@ -21,14 +21,14 @@ pub(super) async fn environment(
     let s = monitor.snapshot();
     ui::Environment {
         client: match cfg.platform.kind {
-            Platform::Majsoul => ui::Client::Majsoul,
+            p if p.is_majsoul() => ui::Client::Majsoul,
             Platform::Tenhou => ui::Client::TenhouWeb,
             _ => ui::Client::Unsupported,
         },
         context: (s.sync_error.is_none() && !s.round_ended && !s.game_ended).then_some(s.context),
         settings: ui::Settings {
             enabled: cfg.autoplay.enabled
-                && matches!(cfg.platform.kind, Platform::Majsoul | Platform::Tenhou),
+                && (cfg.platform.kind.is_majsoul() || cfg.platform.kind == Platform::Tenhou),
             quick_confirm: cfg.monitor.quick_confirm,
             auto_continue: cfg.monitor.auto_continue,
             auto_win: cfg.monitor.auto_win,

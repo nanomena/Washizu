@@ -99,7 +99,7 @@ impl AutoplayManager {
         let platform = cfg_guard.platform.kind;
         drop(cfg_guard);
 
-        if matches!(platform, Platform::Majsoul | Platform::Tenhou)
+        if (platform.is_majsoul() || platform == Platform::Tenhou)
             && !selected_window_current(
                 resp,
                 self.current_context(),

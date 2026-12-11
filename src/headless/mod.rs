@@ -986,7 +986,13 @@ mod tests {
             assert_eq!(status(&state).await, schema::CaptureStatus::Stopped);
         }
         let listen = free_port().to_string();
-        for platform in [Platform::Majsoul, Platform::Tenhou, Platform::RiichiCity] {
+        for platform in [
+            Platform::Majsoul,
+            Platform::MajsoulJp,
+            Platform::MajsoulEn,
+            Platform::Tenhou,
+            Platform::RiichiCity,
+        ] {
             let (state, _tmp) = proxy_state(platform, &listen);
             assert!(answer(&state, "open_proxy", Value::Null).await.is_err());
             assert_eq!(status(&state).await, schema::CaptureStatus::Stopped);

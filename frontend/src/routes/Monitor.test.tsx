@@ -1023,4 +1023,32 @@ describe('the platform a page names', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(`Washizu · ${name}`)
     expect(document.body.textContent).not.toMatch(/雀魂|Mahjong Soul|天[凤鳳]|Tenhou/)
   })
+
+  it.each([
+    ['MajsoulJp', '雀魂日服', 'majsoul_jp'],
+    ['MajsoulEn', '雀魂国际', 'majsoul_en'],
+  ] as const)('offers Mahjong Soul controls, stage label, and stats for %s', async (platform, name, recordPlatform) => {
+    fixture.options = { platform, pointer_lean: true, pointer_trail: true, auto_win: true }
+    fixture.snapshot = { ...state(), decision: null, capture: { state: 'stopped' }, game_ended: true, round_ended: true }
+    fixture.history = [{
+      id: 'G1', ended_at: '2026-01-01T00:00:00Z', platform: recordPlatform, num_players: 4, our_seat: 0,
+      final_scores: [32000, 25000, 23000, 20000], our_rank: 1, our_rank_points: 60,
+      stats_complete: true, stats_version: 1, yaku_wins: 1,
+      stats: { round: 8, agari: 1 }, yaku: { 12: 1 },
+      match_info: { platform: 'majsoul', mode_id: 9 },
+    }]
+    fixture.calls = []
+    fixture.holdOpen = true
+    render(<Monitor />)
+    await waitFor(() => expect(fixture.calls.some(([cmd]) => cmd === 'open_monitor_game')).toBe(true))
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(`Washizu · ${name}`)
+    fireEvent.click(screen.getByRole('tab', { name: '设置' }))
+    fireEvent.click(screen.getByRole('button', { name: '应用' }))
+    expect(screen.getByText(name)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '自动操作' }))
+    expect(screen.getByRole('switch', { name: '客户端自动和牌' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: '统计' }))
+    await waitFor(() => expect(screen.getByText('断幺九')).toBeTruthy())
+    expect((screen.getByLabelText('统计范围') as HTMLSelectElement).value).toBe('gold')
+  })
 })

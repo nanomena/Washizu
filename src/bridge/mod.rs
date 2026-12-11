@@ -161,8 +161,11 @@ pub fn for_platform(
     hooks: BridgeHooks,
 ) -> Box<dyn Bridge> {
     match platform {
-        crate::config::Platform::Majsoul => Box::new(
+        p @ (crate::config::Platform::Majsoul
+        | crate::config::Platform::MajsoulJp
+        | crate::config::Platform::MajsoulEn) => Box::new(
             MajsoulBridge::new(flow_log, session)
+                .with_platform(p)
                 .with_time_budget(hooks.time_budget)
                 .with_input_watch(hooks.input_watch)
                 .with_account_bus(hooks.account)

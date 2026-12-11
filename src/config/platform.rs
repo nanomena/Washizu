@@ -8,6 +8,12 @@ use crate::schema;
 pub enum Platform {
     #[default]
     Majsoul,
+    /// Mahjong Soul JP server (`https://game.mahjongsoul.com/`). Shares the
+    /// Majsoul protocol bridge and Unity autoplay implementation.
+    MajsoulJp,
+    /// Mahjong Soul Global/EN server (`https://mahjongsoul.game.yo-star.com/`).
+    /// Shares the Majsoul protocol bridge and Unity autoplay implementation.
+    MajsoulEn,
     Tenhou,
     /// Riichi City (麻雀一番街). Native client only (no web build), so it is
     /// captured exclusively through the MITM proxy — the Chromium/CDP backend
@@ -20,11 +26,22 @@ pub enum Platform {
 }
 
 impl Platform {
+    /// True for any Mahjong Soul regional server (CN, JP, EN/Global) that
+    /// shares the `MajsoulBridge` protocol and Unity WebGL autoplay surface.
+    pub fn is_majsoul(self) -> bool {
+        matches!(
+            self,
+            Platform::Majsoul | Platform::MajsoulJp | Platform::MajsoulEn
+        )
+    }
+
     /// Short name used as a subdirectory under the log session
     /// (e.g. `<session>/<subdir>/<flow>.log`).
     pub fn subdir(self) -> &'static str {
         match self {
             Platform::Majsoul => "majsoul",
+            Platform::MajsoulJp => "majsoul_jp",
+            Platform::MajsoulEn => "majsoul_en",
             Platform::Tenhou => "tenhou",
             Platform::RiichiCity => "riichi_city",
             Platform::HoloMahjong => "holomahjong",
@@ -39,6 +56,8 @@ impl From<Platform> for schema::Platform {
     fn from(p: Platform) -> Self {
         match p {
             Platform::Majsoul => schema::Platform::Majsoul,
+            Platform::MajsoulJp => schema::Platform::MajsoulJp,
+            Platform::MajsoulEn => schema::Platform::MajsoulEn,
             Platform::Tenhou => schema::Platform::Tenhou,
             Platform::RiichiCity => schema::Platform::RiichiCity,
             Platform::HoloMahjong => schema::Platform::HoloMahjong,
@@ -63,6 +82,14 @@ mod tests {
             schema::Platform::Majsoul
         );
         assert_eq!(
+            schema::Platform::from(Platform::MajsoulJp),
+            schema::Platform::MajsoulJp
+        );
+        assert_eq!(
+            schema::Platform::from(Platform::MajsoulEn),
+            schema::Platform::MajsoulEn
+        );
+        assert_eq!(
             schema::Platform::from(Platform::Tenhou),
             schema::Platform::Tenhou
         );
@@ -74,5 +101,22 @@ mod tests {
             schema::Platform::from(Platform::HoloMahjong),
             schema::Platform::HoloMahjong
         );
+    }
+
+    #[test]
+    fn majsoul_family_classification_and_subdirs() {
+        for p in [Platform::Majsoul, Platform::MajsoulJp, Platform::MajsoulEn] {
+            assert!(p.is_majsoul(), "{p:?} should belong to Majsoul family");
+        }
+        for p in [
+            Platform::Tenhou,
+            Platform::RiichiCity,
+            Platform::HoloMahjong,
+        ] {
+            assert!(!p.is_majsoul(), "{p:?} must not belong to Majsoul family");
+        }
+        assert_eq!(Platform::Majsoul.subdir(), "majsoul");
+        assert_eq!(Platform::MajsoulJp.subdir(), "majsoul_jp");
+        assert_eq!(Platform::MajsoulEn.subdir(), "majsoul_en");
     }
 }

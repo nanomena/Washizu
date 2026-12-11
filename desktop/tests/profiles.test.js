@@ -234,7 +234,7 @@ test('a HoloMahjong account gets its proxy address once, at creation, and keeps 
   const store = new ProfileStore(root).load()
   const before = fs.readFileSync(store.file, 'utf8')
   assert.equal(platformKind('HoloMahjong'), 'HoloMahjong')
-  assert.throws(() => platformKind('RiichiCity'), /请选择雀魂、天凤或 HoloM/)
+  assert.throws(() => platformKind('RiichiCity'), /请选择雀魂、雀魂日服、雀魂国际、天凤或 HoloM/)
   assert.throws(() => store.create('Holo', 'HoloMahjong'), /本地代理地址/, 'a native client needs its address')
   assert.throws(() => store.create('Web', 'Majsoul', '127.0.0.1:23456'), /本地代理地址/, 'a web client has none')
   for (const bad of ['0.0.0.0:23456', '127.0.0.1:80', '127.0.0.1:70000', 'localhost:23456', '127.0.0.1:023456']) {
@@ -274,7 +274,7 @@ test('a HoloMahjong account gets its proxy address once, at creation, and keeps 
   assert.deepEqual(again.listenPorts(), new Set([port]))
   assert.throws(() => again.create('Third', 'HoloMahjong', listen), /另一份档案/)
   assert.deepEqual(again.defaults(), new ProfileStore(root).load().defaults(), 'web defaults are unchanged by a native account')
-  assert.deepEqual(Object.keys(again.defaults()).sort(), ['Majsoul', 'Tenhou'])
+  assert.deepEqual(Object.keys(again.defaults()).sort(), ['Majsoul', 'MajsoulEn', 'MajsoulJp', 'Tenhou'])
 })
 
 test('the proxy port is chosen among free ones that no account holds', async () => {
@@ -300,4 +300,36 @@ test('a HoloMahjong home without its address is refused, not given another', t =
   assert.throws(() => homeCaptureListen(root), /capture\.listen/)
   assert.throws(() => store.listenPorts(), /capture\.listen/)
   assert.equal(fs.readFileSync(path.join(root, 'config.toml'), 'utf8'), '[platform]\nkind = "HoloMahjong"\n')
+})
+
+test('regional Mahjong Soul platforms create independent profiles with server-specific URLs and migrate legacy defaults.json', t => {
+  const root = temporary(t)
+  const store = new ProfileStore(root).load()
+  const jp = store.create('日服主号', 'MajsoulJp')
+  const en = store.create('国际主号', 'MajsoulEn')
+  assert.equal(homePlatform(store.home(jp.id)), 'MajsoulJp')
+  assert.equal(homePlatform(store.home(en.id)), 'MajsoulEn')
+  const jpConfig = fs.readFileSync(path.join(store.home(jp.id), 'config.toml'), 'utf8')
+  const enConfig = fs.readFileSync(path.join(store.home(en.id), 'config.toml'), 'utf8')
+  assert.match(jpConfig, /^\[platform\]\nkind = "MajsoulJp"\n/)
+  assert.match(jpConfig, /\[capture\]\nurl = "https:\/\/game\.mahjongsoul\.com\/"\n/)
+  assert.match(jpConfig, /^auto_win = true$/m)
+  assert.match(enConfig, /^\[platform\]\nkind = "MajsoulEn"\n/)
+  assert.match(enConfig, /\[capture\]\nurl = "https:\/\/mahjongsoul\.game\.yo-star\.com\/"\n/)
+  assert.match(enConfig, /^auto_win = true$/m)
+
+  // Legacy two-platform defaults.json from older installations still loads
+  // cleanly and seeds regional Majsoul defaults from Majsoul.
+  const defaultsFile = path.join(root, 'launcher', 'defaults.json')
+  fs.mkdirSync(path.dirname(defaultsFile), { recursive: true })
+  const legacy = {
+    Majsoul: { autoplay: 'play', quick_confirm: true, pointer_lean: false, pointer_trail: true, auto_win: true, obs_output: false },
+    Tenhou: { autoplay: 'continue', quick_confirm: true, pointer_lean: true, pointer_trail: false, auto_win: false, obs_output: true },
+  }
+  fs.writeFileSync(defaultsFile, JSON.stringify(legacy))
+  const loaded = store.defaults()
+  assert.deepEqual(loaded.MajsoulJp, legacy.Majsoul)
+  assert.deepEqual(loaded.MajsoulEn, legacy.Majsoul)
+  assert.deepEqual(loaded.Tenhou, legacy.Tenhou)
+  assert.throws(() => store.saveDefaults(legacy), /无效/, 'saving requires the full four-platform template')
 })

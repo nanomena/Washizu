@@ -137,7 +137,7 @@ impl WindowProof {
         match platform {
             // One account plays one platform, so the time-budget slot is
             // written by that platform's bridge alone.
-            Platform::Majsoul => {
+            p if p.is_majsoul() => {
                 ctx.time_budget
                     .read()
                     .ok()
@@ -218,5 +218,23 @@ mod tests {
         );
         *ctx.time_budget.write().unwrap() = None;
         assert!(!proof.is_current(&ctx), "a closed window is stale");
+    }
+
+    #[test]
+    fn regional_majsoul_platforms_share_the_majsoul_window_proof() {
+        use crate::autoplay::{BudgetSource, TimeBudget};
+        let ctx = AutoplayContext::new();
+        let budget = TimeBudget {
+            fixed_ms: 5_000,
+            add_ms: 20_000,
+            opened_at: Instant::now(),
+            source: BudgetSource::DealTile,
+        };
+        let proof = InputWindow::Majsoul(budget).proof();
+        *ctx.time_budget.write().unwrap() = Some(budget);
+        for platform in [Platform::Majsoul, Platform::MajsoulJp, Platform::MajsoulEn] {
+            assert_eq!(WindowProof::capture(&ctx, platform), Some(proof));
+            assert!(proof.is_current(&ctx));
+        }
     }
 }

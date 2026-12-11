@@ -291,7 +291,7 @@ impl AutoplayManager {
 
     fn adapter(&self, platform: Platform) -> Option<Arc<dyn SiteAdapter>> {
         match platform {
-            Platform::Majsoul => Some(self.majsoul.clone()),
+            p if p.is_majsoul() => Some(self.majsoul.clone()),
             Platform::Tenhou => Some(self.tenhou.clone()),
             _ => None,
         }
